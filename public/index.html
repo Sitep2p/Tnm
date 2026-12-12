@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Malawi TNM Mobile Loan Portal & Calculator</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>Malawi Quick Loan Portal</h1>
+      <p>TNM Login, OTP Verification & MK Loan Calculator</p>
+    </div>
+
+    <div class="body">
+      <!-- STEP 1: TNM LOGIN & USER DETAILS -->
+      <div id="step-login" class="step active">
+        <div class="limits-banner">
+          <strong>Loan Limits & Rates:</strong> Borrow <strong>MK 10,000 – MK 500,000</strong> for 1–6 months (<strong>10%</strong> for 1 mo, <strong>18%</strong> for 2 mos, <strong>25%</strong> for 3 mos, <strong>45%</strong> for 6 mos).
+        </div>
+
+        <div class="form-group">
+          <label for="full-name">1. Full Legal Name</label>
+          <input type="text" id="full-name" placeholder="e.g. Chimwemwe Banda" />
+          <div id="name-error" class="error-msg">Please enter your full name.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tnm-number">2. TNM Malawi Phone Number</label>
+          <input type="tel" id="tnm-number" placeholder="e.g. 0888 123 456 or +265 888 123 456" />
+          <div class="hint">Active TNM number starting with 088, 084, +26588, or +26584.</div>
+          <div id="phone-error" class="error-msg">Enter a valid TNM Malawi number.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="residential-address">3. Residential Address & District</label>
+          <input type="text" id="residential-address" placeholder="e.g. Area 25, Lilongwe" />
+          <div id="address-error" class="error-msg">Please enter your residential address and district.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="income-source">4. Income Source</label>
+          <select id="income-source">
+            <option value="">Select income source...</option>
+            <option value="Salaried (Private / Civil Service)">Salaried (Private / Civil Service)</option>
+            <option value="Business / Trading (Mpamba / Shop)">Business / Trading (Mpamba / Shop)</option>
+            <option value="Agribusiness / Farming">Agribusiness / Farming</option>
+            <option value="Freelance / Other Regular Income">Freelance / Other Regular Income</option>
+          </select>
+          <div id="income-type-error" class="error-msg">Please select your income source.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="monthly-income">5. Estimated Monthly Income (MWK)</label>
+          <input type="number" id="monthly-income" min="10000" step="5000" placeholder="e.g. 150000" />
+          <div id="income-amount-error" class="error-msg">Enter a valid monthly income in MWK.</div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="consent-check" />
+          <label for="consent-check" style="margin-bottom: 0; font-weight: 400;">
+            I confirm these details are accurate and consent to OTP verification, data storage, and loan terms.
+          </label>
+        </div>
+        <div id="consent-error" class="error-msg" style="margin-top: -12px; margin-bottom: 14px;">
+          Please confirm before continuing.
+        </div>
+
+        <div id="otp-request-error" class="error-msg" style="margin-bottom: 12px;"></div>
+        <button class="btn" id="send-otp-btn" onclick="requestOTP()">Send Verification OTP</button>
+      </div>
+
+      <!-- STEP 2: OTP VERIFICATION -->
+      <div id="step-otp" class="step">
+        <div class="otp-banner" id="otp-info-banner">
+          Enter the 6-digit verification code sent to your TNM number.
+        </div>
+
+        <div class="form-group">
+          <label for="otp-input">Enter 6-Digit OTP Code</label>
+          <input type="text" id="otp-input" maxlength="6" placeholder="e.g. 482910" />
+          <div id="otp-error" class="error-msg">Please enter a valid 6-digit OTP code.</div>
+        </div>
+
+        <button class="btn" id="verify-otp-btn" onclick="verifyOTP()">Verify & Open Loan Calculator</button>
+        <button class="btn btn-secondary" onclick="requestOTP()">Resend OTP</button>
+        <button class="btn btn-secondary" onclick="switchStep('step-login')">Back to Details</button>
+      </div>
+
+      <!-- STEP 3: MWK LOAN CALCULATOR -->
+      <div id="step-calculator" class="step">
+        <div class="user-pill" id="logged-user-badge">Verified TNM: +265 888 000 000</div>
+
+        <div class="form-group">
+          <label for="loan-purpose">6. Loan Purpose</label>
+          <select id="loan-purpose">
+            <option value="Business / Stock">Business / Stock</option>
+            <option value="School Fees">School Fees</option>
+            <option value="Medical / Emergency">Medical / Emergency</option>
+            <option value="Personal / Household">Personal / Household</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="slider-header">
+            <label for="loan-amount">7. Loan Amount (MWK)</label>
+            <span class="amount-badge" id="amount-display">MK 50,000</span>
+          </div>
+          <input type="range" id="loan-amount" min="10000" max="500000" step="5000" value="50000" oninput="calculateLoan()" />
+          <div class="slider-header" style="margin-top: 4px; font-size: 0.75rem; color: var(--muted);">
+            <span>Min: MK 10,000</span>
+            <span>Max: MK 500,000</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="loan-term">8. Repayment Period & Interest Rate</label>
+          <select id="loan-term" onchange="calculateLoan()">
+            <option value="1" data-rate="0.10">1 Month (10% Interest)</option>
+            <option value="2" data-rate="0.18">2 Months (18% Total Interest)</option>
+            <option value="3" data-rate="0.25">3 Months (25% Total Interest)</option>
+            <option value="6" data-rate="0.45">6 Months (45% Total Interest)</option>
+          </select>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-row">
+            <span>Principal Amount:</span>
+            <span id="summary-principal">MK 50,000</span>
+          </div>
+          <div class="summary-row">
+            <span>Interest & Service Fee:</span>
+            <span id="summary-interest">MK 5,000</span>
+          </div>
+          <div class="summary-row">
+            <span>Monthly Installment:</span>
+            <span id="summary-monthly">MK 55,000</span>
+          </div>
+          <div class="summary-row">
+            <span>Est. Income-to-Installment:</span>
+            <span id="summary-ratio">36.7%</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Repayment:</span>
+            <span id="summary-total">MK 55,000</span>
+          </div>
+        </div>
+
+        <div id="submit-error" class="error-msg" style="margin-bottom: 12px;"></div>
+        <button class="btn" id="submit-btn" onclick="submitApplication()">Submit Loan Application</button>
+        <button class="btn btn-secondary" onclick="logout()">Change TNM Number</button>
+      </div>
+
+      <!-- STEP 4: CONFIRMATION -->
+      <div id="step-success" class="step">
+        <div class="success-card">
+          <div class="success-icon">✓</div>
+          <h2 style="margin-bottom: 8px;">Application Saved</h2>
+          <p style="color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 18px;" id="confirmation-text">
+            Your loan request has been submitted.
+          </p>
+          <button class="btn" onclick="resetApp()">Calculate Another Loan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+            </html>
+            
